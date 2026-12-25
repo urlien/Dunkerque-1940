@@ -1540,7 +1540,7 @@ function moving(build,run){
  portExtras.add(o);harborActors.push(t=>run(o,t));run(o,0);return o
 }
 const dioBounds={x0:-124,x1:124,z0:-143,z1:85,baseY:-31};
-let dioWaterWalls,dioBeam,dioStars,dioLights=[];
+let dioWaterWalls,dioBeam,dioStars,dioHalos,shipHalos,dioPools,poolMat,dioLights=[];const uHaloGlow={value:0},uHaloScale={value:900};
 {
  const limestone=0xe2caa2,quay=0x998c78,iron=0x39464a,slate=0x736758,clay=0xc25c3c,cream=0xffeaca,craneYel=0xca8837,earth=0x654936,sand=0xb9a587;
  const {x0,x1,z0,z1,baseY}=dioBounds;
@@ -2292,6 +2292,100 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
   box(73.1,height12(11.6),0,.2,2.6,3.8,'lit');
  }
 
+ // === V27 DOUBLE-GAUSSIAN OPTICAL BLOOM HALOS & WARM GROUND/DECK LIGHT POOLS ===
+ // Zero post-processing overhead: 1 GPU Points draw call for crisp hot-core + wide corona halos,
+ // and 1 InstancedMesh draw call for soft radial warm light pools on concrete pier, bridge & ship decks!
+ function makeHaloPoints(items){
+  const n=items.length, pos=new Float32Array(n*3), colA=new Float32Array(n*3), sz=new Float32Array(n), al=new Float32Array(n);
+  const tc=new T.Color();
+  for(let i=0;i<n;i++){
+   const [x,y,z,hex,s,a]=items[i];
+   pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+   tc.setHex(hex);colA[i*3]=tc.r;colA[i*3+1]=tc.g;colA[i*3+2]=tc.b;
+   sz[i]=s;al[i]=a;
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  g.setAttribute('aColor',new T.BufferAttribute(colA,3));
+  g.setAttribute('aSize',new T.BufferAttribute(sz,1));
+  g.setAttribute('aAlpha',new T.BufferAttribute(al,1));
+  const m=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   uniforms:{uGlow:uHaloGlow,uScale:uHaloScale},
+   vertexShader:`attribute vec3 aColor;attribute float aSize,aAlpha;uniform float uScale;varying vec3 vCol;varying float vA;
+    void main(){vCol=aColor;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.);
+     gl_Position=projectionMatrix*mv;
+     gl_Position.z-=0.0025*gl_Position.w;
+     gl_PointSize=clamp(aSize*uScale/max(1.5,-mv.z),2.0,260.0);}`,
+   fragmentShader:`uniform float uGlow;varying vec3 vCol;varying float vA;
+    void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;
+     float core=1.18*exp(-265.*r);
+     float halo=.48*exp(-19.*r);
+     float edge=smoothstep(0.,.045,.25-r);
+     vec3 rgb=mix(vCol,vec3(1.,.98,.92),clamp(core*.65,0.,1.));
+     gl_FragColor=vec4(rgb*(core+halo)*vA*uGlow*edge, 1.);}`
+  });
+  const pts=new T.Points(g,m);pts.frustumCulled=false;pts.renderOrder=6;return pts;
+ }
+ // Harbor halos (pier lamps, bridge lamps, mooring dolphins, gangways, arsenal, Surcouf, lighthouse, channel buoys!)
+ const portHaloList=[];
+ for(let x=-72;x<=72;x+=16)portHaloList.push([x,9.18,-24.85,0xffcb72,9.2,1.0]);
+ for(let x of [-66,-48,-18,12,44,68])portHaloList.push([x,9.08,-40.3,0xffc668,8.5,.95]);
+ for(let s of sides)for(let lz of [-44,-51])portHaloList.push([-38+s*6.2-s*.65,8.72,lz,0xffcb72,8.4,.92]);
+ for(let s of sides)portHaloList.push([-38+s*6.2,7.85,-55.8,0xffd07e,9.0,.95]);
+ for(let gx of [-12,22])portHaloList.push([gx-.95,6.65,-24.5,0xffc86e,6.8,.85]);
+ // West & East mooring dolphin navigation beacons (red port / green starboard!)
+ portHaloList.push([-93,7.9,-28.6,0xff5a48,8.2,1.05],[92,7.9,-28.6,0x4cf0b4,8.2,1.05]);
+ // Surcouf bridge & mooring lamps
+ portHaloList.push([28.9,6.05,-48.0,0xffc870,6.0,.78]);
+ for(let lu of [-44,-22,18,42])portHaloList.push([24+lu,3.5,-46.2,0xffcf7e,5.2,.72]);
+ // Lighthouse huge warm double-corona lantern (exact lantern center!)
+ portHaloList.push([-113,dioHeight(-113,-34)+23.7,-34,0xffe6a6,28.0,1.35]);
+ // 4 maritime channel buoys (green/red glowing beacons matching Hipper's vivid harbour buoy!)
+ for(let j=0;j<4;j++)portHaloList.push([[-109,-64,52,110][j],2.55,[40,76,76,51][j],j%2?0xff5848:0x4af4ba,10.5,1.15]);
+ // Warm waterfront boulevard glow accents
+ for(let x=-96;x<=96;x+=24)portHaloList.push([x,8.4,-68.5,0xffbe64,8.0,.72]);
+ dioHalos=makeHaloPoints(portHaloList);
+ portExtras.add(dioHalos);
+
+ // Dunkerque on-ship halos (gunwale deck lamps, boat deck, bridge nav windows, stern hangar!)
+ const shipHaloList=[];
+ for(let x of [-94,-78,-62,-42,-16,6,28,48,68,84,96]){
+  const w=section(x)[0];
+  for(let s of sides)if(w>2.8)shipHaloList.push([x,height12(10.05)+.45,s*(w-.75),0xffcf7a,7.4,.95]);
+ }
+ for(let x of [-4,10,24,42,58]){
+  for(let s of sides)shipHaloList.push([x,height12(12.15)+.45,s*6.2,0xffcb72,6.8,.88]);
+ }
+ shipHaloList.push([-12.3,height12(19.15),0,0xffd890,9.5,.85],[73.3,height12(11.6),0,0xffc66c,10.5,.92]);
+ for(let s of sides)shipHaloList.push([-9.6,height12(15.65),s*3.65,0xffd082,6.8,.75]);
+ shipHalos=makeHaloPoints(shipHaloList);
+ S.add(shipHalos);
+
+ // Soft radial warm ground & deck light-pool decals (1 single InstancedMesh draw call!)
+ const poolCv=document.createElement('canvas');poolCv.width=poolCv.height=128;
+ const pctx=poolCv.getContext('2d'),pg=pctx.createRadialGradient(64,64,2,64,64,62);
+ pg.addColorStop(0,'rgba(255,212,132,0.52)');pg.addColorStop(.38,'rgba(255,182,88,0.24)');pg.addColorStop(.75,'rgba(245,152,60,0.06)');pg.addColorStop(1,'rgba(240,140,40,0)');
+ pctx.fillStyle=pg;pctx.fillRect(0,0,128,128);
+ const poolTex=new T.CanvasTexture(poolCv);poolTex.colorSpace=T.SRGBColorSpace;
+ poolMat=new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
+ const poolList=[];
+ // Pier concrete warm light pools
+ for(let x=-72;x<=72;x+=16)poolList.push([x,3.92,-25.5,14.5]);
+ for(let x of [-66,-48,-18,12,44,68])poolList.push([x,3.92,-39.8,12.5]);
+ // Bridge & Arsenal entrance warm light pools
+ for(let lz of [-44,-51,-55.8])poolList.push([-38,4.62,lz,13.0]);
+ poolList.push([-60,3.92,-43.5,15.0]);
+ // Dunkerque teak deck warm light pools beneath deck lanterns!
+ for(let x of [-78,-62,-42,-16,6,28,48,68,84]){
+  const w=section(x)[0];
+  for(let s of sides)if(w>4.2)poolList.push([x,height12(10.02)+.08,s*(w-1.8),9.2]);
+ }
+ dioPools=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-pi/2),poolMat,poolList.length);
+ poolList.forEach(([x,y,z,rad],i)=>{tmp.position.set(x,y,z);tmp.rotation.set(0,0,0);tmp.scale.set(rad,1,rad);tmp.updateMatrix();dioPools.setMatrixAt(i,tmp.matrix)});
+ dioPools.instanceMatrix.needsUpdate=true;dioPools.renderOrder=4;
+ portExtras.add(dioPools);
+
 // Naval base signage plaques at main gate & Arsenal depot
 function sign(x,y,z,w,h,title){
  const el=document.createElement('canvas');el.width=768;el.height=104;
@@ -3040,13 +3134,13 @@ function lighting(){
  document.querySelector('header').classList.toggle('night',harbor||day<.6);
 
  sun.position.set(sx,sy,sz);
- sun.color.copy(mixCol(mixCol(0x82afff,0x6c9be8,deepNight).getHex(),mixCol(0xfff1dc,0xff9648,gold).getHex(),day));
- sun.intensity=lerpN(lerpN(1.18,.78,deepNight),lerpN(2.85,3.25,gold),day);
- sky.intensity=lerpN(lerpN(.62,.38,deepNight),lerpN(1.08,.90,gold),day);
+ sun.color.copy(mixCol(mixCol(0x8bb8ff,0x7aa9f2,deepNight).getHex(),mixCol(0xfff1dc,0xff9648,gold).getHex(),day));
+ sun.intensity=lerpN(lerpN(1.24,.94,deepNight),lerpN(2.85,3.25,gold),day);
+ sky.intensity=lerpN(lerpN(.66,.46,deepNight),lerpN(1.08,.90,gold),day);
  rimLight.position.set(-sx*.85,sy*.65,-sz*.9);
- rimLight.color.copy(mixCol(0x3a5f94,mixCol(0x8fc0e6,0x7090c6,gold),day));
- rimLight.intensity=lerpN(lerpN(.42,.26,deepNight),lerpN(.68,.76,gold),day);
- R.toneMappingExposure=lerpN(lerpN(.94,.86,deepNight),lerpN(1.08,1.03,gold),day);
+ rimLight.color.copy(mixCol(0x4a74b0,mixCol(0x8fc0e6,0x7090c6,gold),day));
+ rimLight.intensity=lerpN(lerpN(.48,.34,deepNight),lerpN(.68,.76,gold),day);
+ R.toneMappingExposure=lerpN(lerpN(.96,.90,deepNight),lerpN(1.08,1.03,gold),day);
 
  atmos.ld.value.copy(sun.position).normalize();
  atmos.uDay.value=day;atmos.uGold.value=gold;atmos.uNight.value=night;
@@ -3054,8 +3148,14 @@ function lighting(){
  daylight.value=lerpN(lerpN(.22,.11,deepNight),lerpN(1.,.58,gold),day);
  S.fog=null;
 
- // Smoothly fade lighthouse volumetric beam, night starfield, warm harbour point lights & deck/quay lamps
- const nightGlow=smStep(.22,.88,lit);
+ // Smoothly fade lighthouse volumetric beam, night starfield, double-Gaussian optical bloom halos & warm ground/deck light pools!
+ const nightGlow=smStep(.16,.86,lit);
+ uHaloGlow.value=nightGlow;
+ uHaloScale.value=innerHeight*R.getPixelRatio()*.64;
+ dioHalos.visible=harbor&&nightGlow>.01;
+ shipHalos.visible=nightGlow>.01;
+ dioPools.visible=harbor&&nightGlow>.01;
+ poolMat.opacity=nightGlow*.85;
  if(dioBeam){
   dioBeam.visible=harbor&&nightGlow>.01;
   dioBeam.children.forEach((m,i)=>{m.material.opacity=beamOpacities[i]*nightGlow});
@@ -3064,8 +3164,8 @@ function lighting(){
   dioStars.visible=harbor&&night>.08;
   dioStars.material.opacity=.9*smStep(.08,.85,night);
  }
- for(let pl of dioLights){pl.intensity=harbor?210*lit*lit:0;pl.visible=pl.intensity>1}
- lamps.color.copy(mixCol(0x3a5264,mixCol(0xffc266,0xffe49c,deepNight),smStep(.05,.82,lit)));
+ for(let pl of dioLights){pl.intensity=harbor?240*lit*lit:0;pl.visible=pl.intensity>1}
+ lamps.color.copy(mixCol(0x3a5264,mixCol(0xffd078,0xfff0b8,deepNight),smStep(.05,.82,lit)));
  U.tint.value.copy(mixCol(0x0c2c44,mixCol(0x2a626c,0x28586d,gold),day));
  U.glint.value.copy(mixCol(0x6c9cc0,mixCol(0xc0ebe5,0xffc28a,gold),day));
  syncClockUI();
@@ -3086,7 +3186,7 @@ if($('times')){
 }
 if($('timeRange'))$('timeRange').oninput=e=>{setDayCycle(false);goalHour=null;hour=+e.target.value/60;lighting()};
 if($('dayCycle'))$('dayCycle').onclick=()=>setDayCycle(!dayCycling);
-function resize(){R.setPixelRatio(Math.min(Math.max(quality===2?2:1,devicePixelRatio),[2,1,2.25][quality]));R.setSize(innerWidth,innerHeight);dirty=true}
+function resize(){R.setPixelRatio(Math.min(Math.max(quality===2?2:1,devicePixelRatio),[2,1,2.25][quality]));R.setSize(innerWidth,innerHeight);uHaloScale.value=innerHeight*R.getPixelRatio()*.64;dirty=true}
 $('quality').onclick=()=>{quality=(quality+1)%3;$('quality').textContent=['标准画质','流畅画质','高清画质'][quality];resize()};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续':'暂停';dirty=true};
 let lens=31;
