@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>敦刻尔克号 · 马赛港</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112532;color:#fff4db;font:14px "Microsoft YaHei",sans-serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,footer,aside,nav{position:absolute;z-index:1}header{left:4%;top:5%;pointer-events:none;text-shadow:0 2px 8px #11253290}small{font:12px Georgia;letter-spacing:3px;color:#edc58b}h1{font:clamp(28px,3vw,54px) Georgia;letter-spacing:.085em;margin:8px 0}header div{letter-spacing:4px}aside{right:4%;top:5%}nav,aside{display:flex;gap:4px;background:#102633e0;padding:5px;border:1px solid #fff3;border-radius:30px}nav{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}button{background:none;color:#f6f1e7;border:0;border-radius:20px;padding:10px 16px;cursor:pointer}button:hover{background:#ffffff24}button.active{background:#ebc690;color:#162f3d}footer{left:4%;bottom:6%;color:#dfebecaa;font-size:12px;letter-spacing:1px;pointer-events:none}@media(max-width:950px){footer{display:none}aside{top:auto;bottom:calc(5% + 58px);right:50%;transform:translateX(50%);white-space:nowrap}button{padding:9px 11px}header{top:3%}}
+header{top:4%;left:3%;text-shadow:0 2px 6px #0e1e2d}aside,nav{background:#101f2dd9;box-shadow:0 6px 24px #0002;border-radius:7px}button{border-radius:4px}small{color:#f3dec2}footer{color:#fff;text-shadow:0 2px 3px #000}h1{font-size:clamp(23px,2.4vw,36px)}@media(max-width:1240px){footer{display:none}}@media(max-width:650px){button{padding:9px 6px;font-size:12px}aside,nav{gap:1px}header{font-size:11px}}
+[hidden]{display:none!important}header{color:#152f43;text-shadow:0 1px 5px #ffffff90}small{color:#2e475b}header.night,header.night small{color:white;text-shadow:0 1px 5px #000b}
+@media(max-width:1680px){footer{display:none}}@media(max-width:1170px){nav{width:min(95vw,550px);flex-wrap:wrap;justify-content:center}aside{bottom:calc(5% + 112px)}}
+nav button{padding:9px 6px}footer{display:none}@media(max-width:1400px){nav{width:min(95vw,650px);flex-wrap:wrap;justify-content:center}}@media(max-width:680px){aside{bottom:calc(5% + 155px)}nav button{padding:7px 6px}}#aim{position:absolute;display:none;align-items:center;gap:6px;top:4%;left:3%;z-index:3;background:#101f2de8;border-radius:6px;padding:5px 9px;font:13px sans-serif}#aim output{min-width:110px}#aim input{accent-color:#edc58b;width:min(17vw,205px)}#aim button{padding:7px}nav button{padding:8px 5px}@media(max-width:1020px){#aim{top:12%;left:50%;transform:translateX(-50%);white-space:nowrap}}@media(max-width:680px){#aim{top:3%;gap:2px}#aim output{min-width:96px}}</style>
+<style>
+aside{z-index:7;align-items:center}
+aside .sep{width:1px;height:20px;background:#ffffff24;margin:0 2px}
+aside .ico{display:grid;place-items:center;padding:7px 9px;color:#9eb5bc;position:relative}
+aside .ico.playing,aside .ico[aria-expanded=true]{color:#ffd99b;background:#ffdf9822}
+aside .ico[data-wait] svg{animation:wait .75s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.38}}
+aside #mixer,aside #startSound{position:absolute;right:0;top:calc(100% + 9px);box-shadow:0 9px 28px #00182848;border:1px solid #f6ddaf42;background:#0e2432f5;color:#fff3db;border-radius:10px}
+aside #startSound{font-size:12px;color:#ffdfab;padding:8px 14px;white-space:nowrap}
+aside #mixer{width:min(330px,94vw);padding:18px 20px;max-height:78vh;overflow-y:auto;overflow-x:hidden;white-space:normal;background:linear-gradient(145deg,#183b4bf0,#0a1d29fa);scrollbar-width:thin}
+#mixer small{color:#efcd98;font-size:10px;letter-spacing:2px}
+#mixer strong{display:block;letter-spacing:1px;font:18px Georgia,"Microsoft YaHei";margin:8px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mixClose{position:absolute;top:4px;right:4px;font-size:20px;padding:6px 10px}
+#info18,#link18 div,.times{font:12px/1.55 "Microsoft YaHei";color:#b4cbd2}
+#timeline{width:100%;height:6px;margin:14px 0 4px;accent-color:#f4cf90;cursor:pointer}
+.times,#transport,.shelf{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#transport{margin:6px 0 14px}#transport button{font:13px "Microsoft YaHei";padding:8px 9px;color:#f2dfbe;border-radius:6px}
+#transport #play{border-radius:50%;background:#efcf98;color:#132737;width:40px;height:40px;padding:0;font-size:15px}
+#transport #stopAll{background:#d96c5a2b;color:#ffb4a8;border:1px solid #ff9c8e3d;padding:7px 10px;font-size:12px}
+#transport #stopAll:hover{background:#d96c5a4a}
+#transport #mode18,#rename,#choose{background:#ffffff0e;font-size:12px;padding:7px 9px}
+#mixer select{background:#142e3b;color:#ffe6bc;border:1px solid #ffffff24;padding:7px;border-radius:5px;font-size:13px;cursor:pointer}
+#list18{width:100%;margin:6px 0 10px}#collection{flex:1}
+#link18{border-top:1px solid #ffffff1c;padding:8px 0 4px;margin-top:4px}#choose{color:#ffde9d;padding:5px 10px;margin-bottom:4px}
+.channel{display:flex;align-items:center;gap:10px;margin-top:10px}
+.channel input{flex:1;min-width:0;accent-color:#eac386;cursor:pointer}
+.channel output{font:12px Georgia;text-align:right;flex:0 0 36px}
+aside .channel button{flex:none;width:62px;padding:6px 0;color:#b6c9d4;background:#ffffff10}
+.channel button[aria-pressed=true]{background:#ebcb95;color:#132c39}
+@media(max-width:800px){aside #mixer,aside #startSound{bottom:calc(100% + 8px);top:auto;right:50%;transform:translateX(50%)}aside #mixer{max-height:calc(100dvh - 155px)}}
+</style>
+<header><small>BASE NAVALE　 /　 MARSEILLE · 1940</small><h1>DUNKERQUE</h1><div>敦刻尔克号　·　法国海军马赛军港</div></header>
+<aside>
+<button id="port">切到海上</button><button id="paint">识别带</button><button id="quality">标准画质</button>
+<span class="sep" aria-hidden="true"></span>
+<button id="musicBtn" class="ico" aria-label="播放或暂停配乐" aria-pressed="false" title="点击播放 / 暂停港口配乐"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 17V6l11-3v12M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></button>
+<button id="fxBtn" class="ico" aria-label="开启或关闭海港环境声" aria-pressed="false" title="点击开启 / 关闭海港环境声"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path id="fxWave" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13"/><path id="fxMute" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<button id="listen" class="ico" aria-label="歌单与音量" aria-expanded="false" aria-controls="mixer" title="歌单与音量控制"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg></button>
+<button id="startSound" hidden>轻触播放马赛港配乐</button>
+<div id="mixer" hidden><button id="mixClose" aria-label="关闭声音面板">×</button><small>RADIO　 /　 MARSEILLE</small>
+<strong id="title18">马赛港 · 蔚蓝海岸</strong>
+<div id="info18" role="status">World of Warships 港口原声</div>
+<input type="range" aria-label="播放进度" id="timeline" value="0" min="0" max="1000">
+<div class="times"><output id="elapsed">0:00</output><output id="duration">0:00</output></div>
+<div id="transport"><button id="prev" aria-label="上一曲" title="上一曲">▏◀</button><button id="play" aria-label="播放">▶</button><button id="stopAll" aria-label="全部停止" title="立即停止所有配乐与环境声">■ 停止</button><button id="next" aria-label="下一曲" title="下一曲">▶▕</button><button id="mode18">顺序循环</button></div>
+<div class="shelf"><select id="collection" aria-label="曲库"><option value="builtin">内置原声</option><option value="game">游戏港口曲库</option></select><button id="rename">改名</button></div>
+<select id="list18" aria-label="选择曲目"></select>
+<div class="channel"><button id="scoreSwitch" aria-label="切换配乐" aria-pressed="true">配乐</button><input type="range" min="0" max="100" id="score" aria-label="配乐音量"><output id="scoreLevel"></output></div>
+<div class="channel"><button id="portFXSwitch" aria-label="切换环境声" aria-pressed="false">环境声</button><input type="range" min="0" max="100" id="portFX" aria-label="环境声音量"><output id="portFXLevel"></output></div>
+<div id="link18" hidden><div>双击「敦刻尔克号 · 港口电台」可解锁本地《战舰世界》全部 44.1 kHz 港口原声曲库；内置 3 首马赛与经典母港原声可随时离线直接播放。</div></div>
+</div></aside>
+<style>
+nav{display:none!important}body{font-family:'Microsoft YaHei',sans-serif}header{left:3.4%;top:5%}header h1{font-weight:400;letter-spacing:.12em;font-size:clamp(21px,2.35vw,44px)}header.night small{color:#f2d39e;font-size:11px}header div{font-size:12px}aside,#guide{background:rgba(13,32,44,.88);border:1px solid #e6dcc642;border-radius:10px;box-shadow:0 8px 24px #00162638;backdrop-filter:blur(10px)}
+aside{top:4.7%;right:3.2%;bottom:auto;transform:none}
+#guide{position:absolute;bottom:3.0%;left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:4px 7px;gap:3px;white-space:nowrap;max-width:96vw}
+#guide button,aside button,#guide select{font:12px 'Microsoft YaHei';padding:7px 9px;letter-spacing:.03em;border-radius:6px}#guide select{background:#223947;color:#ffedc9;border:0;cursor:pointer}#guide .on,#times button[aria-pressed=true]{color:#1a3242;background:#eaca94}
+#guide span.div{height:18px;border-left:1px solid #eee3;margin:0 3px}
+#guide button:first-child{color:#ffe0a2}#guide #sail.on{color:#132a35}
+#times{display:flex;align-items:center;gap:1px}
+#times button{padding:6px 7px;font-size:12px;color:#d6e3e8}
+#scrub{display:flex;align-items:center;gap:6px;padding:0 3px}
+#timeRange{width:min(104px,22vw);height:5px;accent-color:#efcf98;cursor:pointer}
+#timeClock{font:12px Georgia,monospace;color:#ffe2ac;min-width:36px;text-align:center}
+#dayCycle{font-size:12px;padding:6px 8px;color:#e7dcc4;border:1px solid #ffffff1c}
+#aim{top:16%}
+@media(max-width:980px){#guide{flex-wrap:wrap;justify-content:center}aside{top:auto;bottom:calc(3.0% + 92px);right:50%;transform:translateX(50%);white-space:nowrap}#guide button,aside button,#guide select{font-size:12px;padding:7px 6px}#times button{padding:6px 6px}header{top:3%}#guide span.div{display:none}#aim{top:7%}}
+</style>
+<div id="guide"><button id="sail">▷ 巡港</button><select aria-label="观景位置" id="spots"></select><button id="home13">全景</button><button id="pause">暂停</button><span class="div"></span><div id="times" role="group" aria-label="时段预设"></div><div id="scrub"><input id="timeRange" type="range" min="0" max="1439" step="1" value="810" aria-label="港口时间"><time id="timeClock">13:30</time></div><button id="dayCycle" aria-pressed="false" title="开启或暂停连续昼夜循环">昼夜循环</button></div><nav><button class="active">全舰</button><button>主炮</button><button>舰桥</button><button>舰艉</button><button>环绕</button><button>舰艏</button><button>中段</button><button>港湾全景</button><button>鸟瞰</button><button>装卸码头</button><button>迎艏</button><button>军港泊位</button><button>穹顶教堂</button><button>一号塔</button><button>二号塔</button><button>水上机</button><button>副炮群</button><button>机库</button><button>上层建筑</button><button>正艏</button><button>舷侧</button><button>锚区</button><button>前舰桥</button><button>指挥塔</button><button>桥翼</button><button>射界</button></nav>
+<section id="aim" title="相对舰艏的回转角 · Ⅰ ±143° · Ⅱ ±150° · 据 NavWeaps 330 mm/50 Model 1931"><output id="reading">Ⅰ 0°　Ⅱ 0°</output><input id="azimuth" type="range" min="-150" max="150" value="0" aria-label="主炮回转角"><button id="resetGun">回正</button><button id="aftGun">Ⅱ 至 150°</button></section>
+<footer>拖动旋转　·　滚轮缩放　·　右键平移　·　H 隐藏界面</footer>
+<script src="three.min.js"></script><script src="scene.js"></script><script src="data.js"></script><script src="sound.js"></script></html>
