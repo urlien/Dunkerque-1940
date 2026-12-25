@@ -2069,10 +2069,11 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
 // === 1:1 FRENCH CRUISER SUBMARINE "SURCOUF" (1940) ===
 // Moored inside the sheltered inner naval basin along the north side of the main pier (bow +X facing open sea exit!)
 // Exact dimensions from WoWS PFSS710_Surcouf GLB: LOA 110.0m, Beam 9.0m, Keel -7.18m, Casing deck +2.95m, Sail +10.3m, Periscopes +12.0m
+// Authentic 1940 Marine Nationale palette: Prussian Slate-Blue hull, Horizon Blue-Grey superstructure, weathered teak casing deck, brick-red antifouling & white "N N 3" hull markings
 {
  const sx0=24, sz0=-48.0; // spans x = -31 .. +79 (4m clear of west bridge at -32, exits straight east to sea!)
- const subHull=0x465661, subDark=0x334049, subRed=0x6e3129, subDeck=0x5f6464, subBrass=0xc79e54;
- // 18 measured hull stations [longitudinal offset u (-55 stern -> +55 bow), keelY, deckY, wMid(y=-2), wWL(y=0), wDeck(y=deckY)]
+ const subHull=0x4b677d, subLight=0x69859b, subDark=0x2a3946, subBoot=0x1e2932, subRed=0x7c3329, subDeck=0x9f8a69, subCanvas=0xa2957b, subBrass=0xd8ae56;
+ // 17 measured hull stations [longitudinal offset u (-55 stern -> +55 bow), keelY, deckY, wMid(y=-2), wWL(y=0), wDeck(y=deckY)]
  const st=[
   [-55.0,-0.4, 0.35, 0.15, 0.45, 0.12],
   [-52.0,-1.2, 1.35, 0.45, 1.45, 0.72],
@@ -2092,33 +2093,35 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
   [ 53.5,-2.15,3.30, 0.36, 0.42, 0.34],
   [ 55.0,-1.85,3.32, 0.06, 0.06, 0.06]
  ];
- // Loft sleek submarine pressure hull + bulging saddle ballast tanks + flat top casing deck
+ // Loft sleek submarine pressure hull + dark waterline boot-topping + Prussian blue saddle tanks + weathered teak casing deck
  for(let i=0;i<st.length-1;i++){
   const [u0,k0,d0,m0,w0,t0]=st[i], [u1,k1,d1,m1,w1,t1]=st[i+1];
   const x0=sx0+u0, x1=sx0+u1;
   for(let s of sides){
-   // Lower red antifouling hull (keel -> y=-2 -> y=0)
+   // Lower brick-red antifouling hull (keel -> y=-0.25)
    quad([x0,k0,sz0],[x1,k1,sz0],[x1,(k1-2)*.5,sz0+s*m1*.72],[x0,(k0-2)*.5,sz0+s*m0*.72],subRed);
-   quad([x0,(k0-2)*.5,sz0+s*m0*.72],[x1,(k1-2)*.5,sz0+s*m1*.72],[x1,-.15,sz0+s*w1],[x0,-.15,sz0+s*w0],subRed);
-   // Bulging saddle-tank waist (y=-0.15 -> y=+1.35) & upper tumblehome casing (y=+1.35 -> deck)
-   quad([x0,-.15,sz0+s*w0],[x1,-.15,sz0+s*w1],[x1,Math.min(d1,1.35),sz0+s*(w1*.88)],[x0,Math.min(d0,1.35),sz0+s*(w0*.88)],subDark);
-   quad([x0,Math.min(d0,1.35),sz0+s*(w0*.88)],[x1,Math.min(d1,1.35),sz0+s*(w1*.88)],[x1,d1,sz0+s*t1],[x0,d0,sz0+s*t0],subHull);
+   quad([x0,(k0-2)*.5,sz0+s*m0*.72],[x1,(k1-2)*.5,sz0+s*m1*.72],[x1,-.25,sz0+s*w1],[x0,-.25,sz0+s*w0],subRed);
+   // Crisp dark waterline boot-topping band (y=-0.25 -> +0.58)
+   const b0=Math.min(d0,.58), b1=Math.min(d1,.58);
+   quad([x0,-.25,sz0+s*w0],[x1,-.25,sz0+s*w1],[x1,b1,sz0+s*(w1*.95)],[x0,b0,sz0+s*(w0*.95)],subBoot);
+   // Bulging Prussian slate-blue saddle-tank waist (y=+0.58 -> +1.65) & lighter upper casing side (y=+1.65 -> deck)
+   const h0=Math.min(d0,1.65), h1=Math.min(d1,1.65);
+   quad([x0,b0,sz0+s*(w0*.95)],[x1,b1,sz0+s*(w1*.95)],[x1,h1,sz0+s*(w1*.85)],[x0,h0,sz0+s*(w0*.85)],subHull);
+   quad([x0,h0,sz0+s*(w0*.85)],[x1,h1,sz0+s*(w1*.85)],[x1,d1,sz0+s*t1],[x0,d0,sz0+s*t0],subLight);
   }
-  // Casing wooden/steel top deck
-  quad([x0,d0,sz0-t0],[x1,d1,sz0-t1],[x1,d1,sz0+t1],[x0,d0,sz0+t0],subDeck);
+  // Steel gunwale coaming strips + warm weathered teak slatted walkway deck
+  quad([x0,d0,sz0-t0],[x1,d1,sz0-t1],[x1,d1,sz0+t1],[x0,d0,sz0+t0],subHull);
+  if(t0>.55&&t1>.55)quad([x0,d0+.04,sz0-t0*.78],[x1,d1+.04,sz0-t1*.78],[x1,d1+.04,sz0+t1*.78],[x0,d0+.04,sz0+t0*.78],subDeck);
  }
  // Free-flooding limber holes along both upper hull sides
  for(let u=-40;u<=44;u+=2.6)for(let s of sides){
   const hw=u>-24&&u<24?2.56:1.75;
-  box(sx0+u,2.15,sz0+s*hw,1.1,.34,.14,0x1d262c);
+  box(sx0+u,2.15,sz0+s*hw,1.1,.34,.14,0x19232b);
  }
  // Bow & stern hydroplanes (diving planes), stern lower rudder & twin brass propellers
  for(let s of sides){
-  // Forward folding hydroplanes at u=+31m (span ±4.7m)
   box(sx0+31,1.55,sz0+s*3.55,4.2,.18,2.4,subDark,[0,s*.18,0]);
-  // Aft hydroplanes at u=-43m
   box(sx0-43,-.95,sz0+s*2.85,3.8,.18,2.1,subRed,[0,-s*.14,0]);
-  // Twin bronze 4-blade screws & shaft struts at u=-47.5m
   line([sx0-38,-2.8,sz0+s*1.8],[sx0-47.5,-2.8,sz0+s*1.9],.18,subDark);
   cyl(sx0-47.8,-2.8,sz0+s*1.9,.32,.7,subBrass,10,1,[0,0,pi/2]);
   for(let b=0;b<4;b++){
@@ -2126,52 +2129,67 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
    box(sx0-47.8,-2.8+Math.cos(ba)*.68,sz0+s*1.9+Math.sin(ba)*.68,.12,.95,.42,subBrass,[ba,0,.28]);
   }
  }
- // Stern vertical rudder (u=-51.8m)
  box(sx0-51.8,-2.9,sz0,4.2,3.8,.28,subRed);
 
  // === ICONIC TWIN 203 mm / 50 MODEL 1924 WATERTIGHT CRUISER TURRET (u = +4.5 .. +18.4 m) ===
  {
   const tx=sx0+9.2;
-  // Circular watertight barbette base
   cyl(tx,3.4,sz0,2.55,1.2,subDark,20);
-  // Sloped streamlined turret house (u = +4.6 .. +13.4, y = 3.6 .. 7.25)
   const bRing=ring(tx,3.8,sz0,4.2,2.68,16,1.15);
   const mRing=ring(tx-.3,5.9,sz0,3.85,2.22,16,1.15);
   const tRing=ring(tx-.6,7.15,sz0,3.15,1.65,16,1.15);
-  band(bRing,mRing,subHull);band(mRing,tRing,subHull,true);
-  // Watertight blast-hood visor & twin 203 mm / 50 barrels extending to u = +18.4 m!
+  band(bRing,mRing,subHull);band(mRing,tRing,subLight,true);
+  // Subtle French Navy tricolor identification stripes painted across turret roof (matching 1940 Mediterranean neutrality bands!)
+  box(tx-1.65,7.21,sz0,.95,.08,2.55,0x213f7d);
+  box(tx-.65,7.21,sz0,.95,.08,2.65,0xf2e9d6);
+  box(tx+.35,7.21,sz0,.95,.08,2.55,0xb03a2e);
   for(let s of sides){
-   cyl(tx+3.15,5.62,sz0+s*.82,.48,1.3,0x6e787e,12,.72,[0,0,pi/2]); // cylindrical waterproof blast collar
+   cyl(tx+3.15,5.62,sz0+s*.82,.48,1.3,subCanvas,12,.72,[0,0,pi/2]); // khaki canvas waterproof blast collar
    box(tx+2.45,5.55,sz0+s*.82,1.1,1.12,.82,subDark); // recessed gunport shield
    cyl(tx+6.9,5.68,sz0+s*.82,.26,5.6,subDark,12,.88,[0,0,pi/2]); // breech & thick jacket
-   cyl(tx+10.8,5.76,sz0+s*.82,.19,4.2,subHull,12,.84,[0,0,pi/2]); // forward 203mm barrel
+   cyl(tx+10.8,5.76,sz0+s*.82,.19,4.2,subLight,12,.84,[0,0,pi/2]); // forward 203mm barrel
    cyl(tx+12.85,5.8,sz0+s*.82,.21,.18,0x1d2226,12,1,[0,0,pi/2]); // muzzle bore
   }
-  // Turret roof commander cupola & rangefinder hood
   cyl(tx-1.6,7.48,sz0,.75,.55,subDark,14);
+  cyl(tx-1.6,7.82,sz0,.24,.18,subBrass,10);
  }
 
- // === STEPPED FRENCH CONNING TOWER (KIOSQUE), 5.5m RANGEFINDER & PERISCOPES (u = -5.8 .. +4.3 m) ===
+ // === STEPPED FRENCH CONNING TOWER (KIOSQUE), 5.5m RANGEFINDER, "N N 3" MARKINGS & PERISCOPES (u = -5.8 .. +4.3 m) ===
  {
-  // Forward bridge platform fairing (u = -0.5 .. +4.3, y = 3.0 .. 6.65)
   box(sx0+1.8,4.85,sz0,5.2,3.6,3.85,subHull);
-  box(sx0+4.2,4.85,sz0,1.2,3.5,3.2,subHull);
-  // Bridge wrap-around dark vision slit + subtle warm navigation glow
+  box(sx0+4.2,4.85,sz0,1.2,3.5,3.2,subLight);
+  // Crisp white "N N 3" hull pennant plaques on both sides of the conning tower
+  const nnC=document.createElement('canvas');nnC.width=256;nnC.height=96;
+  const nctx=nnC.getContext('2d');
+  nctx.fillStyle='#4b677d';nctx.fillRect(0,0,256,96);
+  nctx.fillStyle='#f4efe2';nctx.font='700 54px "Segoe UI",Arial,sans-serif';nctx.textAlign='center';nctx.textBaseline='middle';
+  nctx.fillText('N N 3',128,50);
+  const nnTex=new T.CanvasTexture(nnC);nnTex.colorSpace=T.SRGBColorSpace;
+  const nnMat=new T.MeshStandardMaterial({map:nnTex,roughness:.75,metalness:.1});
+  for(let s of sides){
+   const pl=new T.Mesh(new T.PlaneGeometry(3.8,1.35),nnMat);
+   pl.position.set(sx0+1.7,5.25,sz0+s*1.95);
+   if(s<0)pl.rotation.y=pi;
+   portExtras.add(pl);
+  }
+  // Bridge wrap-around dark vision slit + warm navigation glow
   box(sx0+4.82,6.05,sz0,.12,.38,2.6,0x1a262f);
   box(sx0+4.85,6.05,sz0,.06,.18,1.9,'lit');
   // 5.5m wide stereo optical rangefinder (FinderShape: u=+2.8, y=6.5..7.9, span 5.4m!)
   cyl(sx0+2.85,7.05,sz0,.68,.85,subDark,14);
-  cyl(sx0+2.85,7.55,sz0,.28,5.4,subHull,12,1,[pi/2,0,0]);
-  for(let s of sides)cyl(sx0+2.85,7.55,sz0+s*2.65,.36,.42,subDark,12,1,[pi/2,0,0]);
+  cyl(sx0+2.85,7.55,sz0,.28,5.4,subLight,12,1,[pi/2,0,0]);
+  for(let s of sides){
+   cyl(sx0+2.85,7.55,sz0+s*2.65,.36,.42,subDark,12,1,[pi/2,0,0]);
+   cyl(sx0+2.85,7.55,sz0+s*2.88,.22,.08,subBrass,10,1,[pi/2,0,0]);
+  }
   // Tall streamlined central conning tower (u = -5.8 .. -0.3, y = 3.0 .. 10.25)
   band(ring(sx0-2.9,3.1,sz0,3.25,1.88,18,1.2),ring(sx0-2.9,7.4,sz0,3.0,1.55,18,1.2),subHull);
-  band(ring(sx0-2.9,7.4,sz0,3.0,1.55,18,1.2),ring(sx0-2.9,9.85,sz0,2.4,1.22,18,1.2),subHull,true);
+  band(ring(sx0-2.9,7.4,sz0,3.0,1.55,18,1.2),ring(sx0-2.9,9.85,sz0,2.4,1.22,18,1.2),subLight,true);
   rail(ring(sx0-2.9,9.9,sz0,2.35,1.18,18,1),0.95);
-  // Twin periscope standards + attack & search periscopes reaching y=12.1m + RDF loop
-  cyl(sx0-1.9,10.95,sz0,.16,2.3,subDark,10);cyl(sx0-1.9,12.05,sz0,.09,1.1,0xb0bec4,8);
-  cyl(sx0-3.3,10.75,sz0,.15,1.9,subDark,10);cyl(sx0-3.3,11.65,sz0,.08,.95,0xb0bec4,8);
-  put(rim,sx0-4.4,10.9,sz0,.48,.48,.48,subDark);
-  // Anti-net jump wires from bow -> sail top -> stern
+  // Twin periscope standards + polished steel/brass attack & search periscopes reaching y=12.1m + RDF loop
+  cyl(sx0-1.9,10.95,sz0,.16,2.3,subDark,10);cyl(sx0-1.9,12.05,sz0,.09,1.1,0xc6d4dc,8);cyl(sx0-1.9,12.55,sz0,.11,.18,subBrass,8);
+  cyl(sx0-3.3,10.75,sz0,.15,1.9,subDark,10);cyl(sx0-3.3,11.65,sz0,.08,.95,0xc6d4dc,8);cyl(sx0-3.3,12.08,sz0,.10,.16,subBrass,8);
+  put(rim,sx0-4.4,10.9,sz0,.48,.48,.48,subBrass);
   for(let s of sides){
    line([sx0+52,3.4,sz0+s*.35],[sx0-1.8,10.4,sz0+s*.85],.038,0x2a3338);
    line([sx0-4.6,9.7,sz0+s*.85],[sx0-49,1.7,sz0+s*.45],.038,0x2a3338);
@@ -2182,8 +2200,10 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
  {
   const hx=sx0-10.5;
   box(hx,3.95,sz0,9.6,1.8,3.6,subHull);
-  cyl(hx,4.85,sz0,1.62,9.8,subHull,20,1,[0,0,pi/2]); // pressure cylinder housing MB.411 seaplane!
+  cyl(hx,4.85,sz0,1.62,9.8,subLight,20,1,[0,0,pi/2]); // pressure cylinder housing MB.411 seaplane!
+  for(let ru of [-3.6,0,3.6])cyl(hx+ru,4.85,sz0,1.66,.22,subDark,20,1,[0,0,pi/2]); // stiffening ribs
   put(ball,sx0-15.4,4.85,sz0,1.15,1.58,1.58,subDark); // domed aft watertight hangar hatch door
+  cyl(sx0-15.4,4.85,sz0,1.60,.16,subBrass,18,1,[0,0,pi/2]); // bronze watertight seal ring
   // Twin 37 mm AA gun platform atop hangar + folding seaplane recovery crane
   box(sx0-11.2,6.48,sz0,4.2,.18,2.6,subDeck);
   for(let s of sides){
@@ -2191,7 +2211,6 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
    line([sx0-11.4,7.15,sz0+s*.85],[sx0-13.2,7.55,sz0+s*.85],.055,iron);
    line([sx0-11.4,7.15,sz0+s*.72],[sx0-13.2,7.55,sz0+s*.72],.055,iron);
   }
-  // Aft seaplane hoist derrick
   line([sx0-15.6,3.1,sz0+1.1],[sx0-18.8,7.4,sz0+1.1],.11,subDark);
   line([sx0-15.6,6.1,sz0+1.1],[sx0-18.8,7.4,sz0+1.1],.045,iron);
  }
@@ -2199,7 +2218,7 @@ for(let k=0;k<5;k++)for(let s of sides)cyl(-102+s*1.3,.55,-35-k*4,.2,3.4,iron,8)
  // === AFT EXTERNAL TRAINABLE TORPEDO LAUNCHERS (FGT2023 @ u=-31m & FGT2025 @ u=-45m) ===
  for(let tu of [-31.0,-45.0]){
   box(sx0+tu,3.05,sz0,6.4,.52,1.65,subDark);
-  for(let k of [-.52,0,.52])cyl(sx0+tu,3.45,sz0+k,.21,6.8,subHull,10,1,[0,0,pi/2]);
+  for(let k of [-.52,0,.52])cyl(sx0+tu,3.45,sz0+k,.21,6.8,subLight,10,1,[0,0,pi/2]);
  }
 
  // Deck railings, stern French tricolore naval ensign, mooring lights & 4 hawsers to north pier bollards!
@@ -2783,7 +2802,7 @@ const paintCtx=plaque.getContext('2d');paintCtx.fillStyle='#153352';paintCtx.fil
 const labelMap=new T.CanvasTexture(plaque);labelMap.colorSpace=T.SRGBColorSpace;
 let plaqueMesh=new T.Mesh(new T.CylinderGeometry(6.145,6.145,.425,32,1,true,pi*1.5-.52,.488),new T.MeshStandardMaterial({map:labelMap,roughness:.65}));plaqueMesh.position.set(-25.179,8.59,0);S.add(plaqueMesh);
 const mirror=cam.clone(),rt=new T.WebGLRenderTarget(1024,640),plane=new T.Plane(V(0,1,0),-.15);
-const U={ref:{value:rt.texture},useRef:{value:1},screen:{value:new T.Vector2()},time:{value:0},tint:{value:new T.Color()},glint:{value:new T.Color()},seaAlpha:{value:1}};
+const U={ref:{value:rt.texture},useRef:{value:1},screen:{value:new T.Vector2()},time:{value:0},tint:{value:new T.Color()},glint:{value:new T.Color()},seaAlpha:{value:1},uCruise:{value:0}};
 let harbor=true;
 const atmos={uDay:{value:1},uGold:{value:0},uNight:{value:0},ld:{value:V()},clock:{value:0}};
 const basis=`
@@ -2839,13 +2858,24 @@ vec3 swell(vec2 p,float t){
  return vec3(wave,bow+.82*arms+.67*shoulder, wash);
 }`;
 const sea=new T.Mesh(new T.PlaneGeometry(6200,6200,200,164),new T.ShaderMaterial({uniforms:{wake:{value:wake},trail:{value:trail},...U,...atmos},
-vertexShader:ripples+`uniform float clock;varying vec3 world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;
+vertexShader:ripples+`uniform float clock,uCruise;varying vec3 world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;
+ vec2 p=world.xz;
  if(seaAlpha<.99){
- vec2 p=world.xz;float mask=smoothstep(0.,1.8,min(124.-abs(p.x),114.-abs(p.y+29.)));
+ float mask=smoothstep(0.,1.8,min(124.-abs(p.x),114.-abs(p.y+29.)));
  world.y=mask*(swell(p,clock).x+.073*sin(.37*p.x+.77*p.y+clock*1.62)+.042*sin(.93*p.x-.36*p.y-clock*1.44)+.035*cos(.19*p.x+.62*p.y-clock));
+ } else if(uCruise>.01){
+ // Open-sea 26-knot advancing Mediterranean swells + raised 3D bow wave crest & Kelvin V-ridges!
+ float flow=p.x-clock*14.2*uCruise;
+ float ocean=.42*sin(flow*.042+p.y*.018)+.26*cos(flow*.075-p.y*.054)+.16*sin(flow*.13+p.y*.09);
+ float uBow=p.x+107.5;
+ float wBow=.34*max(0.,uBow)+2.0;
+ float bowWave=smoothstep(-4.,10.,uBow)*(1.-smoothstep(90.,320.,uBow))*exp(-pow((abs(p.y)-wBow)/(6.5+max(0.,uBow)*.055),2.));
+ float stemCrest=exp(-pow((p.x+103.)/14.,2.))*exp(-pow(p.y/10.5,2.));
+ float nearMask=1.-smoothstep(550.,1400.,length(p));
+ world.y=uCruise*(ocean*nearMask + 1.35*stemCrest + .58*bowWave*cos((abs(p.y)-wBow)*.48-clock*3.4));
  }
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
-fragmentShader:basis+ripples+`varying vec3 world;uniform sampler2D ref;uniform vec2 screen;uniform float useRef;
+fragmentShader:basis+ripples+`varying vec3 world;uniform sampler2D ref;uniform vec2 screen;uniform float useRef,uCruise;
 vec2 slope(vec2 p){
  vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
  float a=rnd(i),b=rnd(i+vec2(1.,0.)),c=rnd(i+vec2(0.,1.)),d=rnd(i+1.);
@@ -2853,10 +2883,13 @@ vec2 slope(vec2 p){
 void main(){
  vec3 v=normalize(cameraPosition-world);
  vec2 p=world.xz;float dist=distance(cameraPosition,world);
- float t=clock;vec2 q=p*vec2(.31,.59);
+ float t=clock;
+ // Advect open-sea surface ripples rapidly astern (+X) when cruising at 26 knots!
+ vec2 pFlow=p-vec2(clock*13.8*uCruise,0.);
+ vec2 q=pFlow*vec2(.31,.59);
  vec2 s=vec2(0.);mat2 m=mat2(.84,.542,-.542,.84);float amp=.096;
  for(int i=0;i<6;i++){s+=amp*slope(q+vec2(t*.48,t*.23));q=m*q*2.17;t=-t*1.41;amp*=.68;}
- s+=.032*vec2(sin(p.x*.62+clock),cos(p.y*.93+clock));
+ s+=.032*vec2(sin(pFlow.x*.62+clock),cos(pFlow.y*.93+clock));
  vec3 sw=vec3(0.);
  if(seaAlpha<.99){
  sw=swell(p,clock);
@@ -2864,19 +2897,50 @@ void main(){
  s+=gn.xz*sign(gn.y)*.65;
  s*=1.+sw.y+sw.z*.9;
  }
+ // WoWS-inspired 26-knot Battleship Kelvin V-Wake, Bow Spray & Twin-Screw Wash (open sea)
+ float x=abs(p.x);float z=abs(p.y);float edge=z-(p.x<0.?15.22-.88*smoothstep(0.,20.,x)-5.12*smoothstep(15.,70.,x)-9.22*smoothstep(44.,109.,x):15.22-4.16*smoothstep(0.,78.,x)-6.07*smoothstep(58.,96.,x)-5.*smoothstep(90.,102.,x));
+ float shipFoam=0., shipTurq=0.;
+ if(seaAlpha>=.99 && uCruise>.01){
+  float uBow=p.x+107.5;
+  float wBow=.345*max(0.,uBow)+2.0;
+  float dBow=abs(z-wBow);
+  float bowMask=smoothstep(-3.,7.,uBow)*(1.-smoothstep(140.,520.,uBow));
+  float bowArm=bowMask*exp(-dBow*dBow/(14.+max(0.,uBow)*.26));
+  float bowCrests=bowArm*(.48+.52*sin(dBow*.65-clock*4.2+nv(pFlow*.22)*2.8));
+  float stemSplash=smoothstep(-109.5,-105.0,p.x)*exp(-pow((p.x+100.5)/14.,2.))*exp(-pow(max(0.,edge)/4.2,2.));
+  float hullSpray=smoothstep(-108.5,-96.,p.x)*(1.-smoothstep(96.,116.,p.x))*exp(-pow(max(0.,edge)/(2.4+smoothstep(-105.,95.,p.x)*3.5),2.));
+  float uStn=p.x-74.;
+  float wStn=10.5+.285*max(0.,uStn);
+  float stnArm=smoothstep(-4.,14.,uStn)*(1.-smoothstep(160.,480.,uStn))*exp(-pow((z-wStn)/(4.2+max(0.,uStn)*.048),2.));
+  float uAst=p.x-96.;
+  float astFade=smoothstep(-6.,14.,uAst)*(1.-smoothstep(190.,580.,uAst));
+  float propTracks=astFade*(exp(-pow((z-5.2)/(3.4+max(0.,uAst)*.028),2.)) + .65*exp(-pow(z/(7.0+max(0.,uAst)*.044),2.)));
+  shipTurq=uCruise*astFade*exp(-pow(z/(11.5+max(0.,uAst)*.052),2.));
+  float streak=nv(vec2(pFlow.x*.12,p.y*.36))*.46 + nv(vec2(pFlow.x*.46,p.y*1.05))*.34 + nv(vec2(pFlow.x*1.25,p.y*2.6))*.20;
+  float lace=smoothstep(.28,.80,streak);
+  float wakeRaw=stemSplash*1.22 + hullSpray*.78 + bowCrests*.68 + stnArm*.46 + propTracks*.84;
+  shipFoam=uCruise*clamp(wakeRaw*(.26+1.18*lace) + stemSplash*.28, 0., .94);
+  // Perturb surface normals dramatically inside Kelvin arms & stern wash
+  float wPert=(bowArm*.62 + stnArm*.38 + propTracks*.55)*uCruise;
+  s+=vec2(sin(pFlow.x*.42-z*.35), cos(z*.55-pFlow.x*.18))*wPert*.42;
+ }
  s*=mix(1.,.39,smoothstep(45.,460.,dist));vec3 N=normalize(vec3(s.x,1.,s.y*1.35));
  vec3 r=reflect(-v,N);float fres=.026+.974*pow(1.-clamp(dot(N,v),0.,1.),4.7);
  vec3 deep=mix(vec3(.002,.010,.024),mix(vec3(.012,.103,.146),vec3(.012,.038,.058),uGold),uDay);
- vec3 c=mix(deep*(.72+.38*nv(p*.047)+.18*nv(p*.17)),air(vec3(r.x,abs(r.y),r.z))*.73,fres*.46);
+ vec3 c=mix(deep*(.72+.38*nv(pFlow*.047)+.18*nv(pFlow*.17)),air(vec3(r.x,abs(r.y),r.z))*.73,fres*.46);
  c+=mix(vec3(.75,.86,1.),mix(vec3(1.,.91,.73),vec3(1.,.74,.44),uGold),uDay)*pow(max(0.,dot(r,ld)),340.)*mix(.28,3.,uDay);
  vec2 uv=gl_FragCoord.xy/screen;
  vec4 refl=texture2D(ref,vec2(uv.x,1.-uv.y)+s*vec2(.036,.122)*min(1.,140./dist));
- float x=abs(p.x);float z=abs(p.y);float edge=z-(p.x<0.?15.22-.88*smoothstep(0.,20.,x)-5.12*smoothstep(15.,70.,x)-9.22*smoothstep(44.,109.,x):15.22-4.16*smoothstep(0.,78.,x)-6.07*smoothstep(58.,96.,x)-5.*smoothstep(90.,102.,x));
 
  if(seaAlpha<.99)c+=vec3(.0,.073,.057)*(.37+nv(p*.087+s))*(1.-fres)*mix(.16,1.,uDay*(1.-uGold*.55));
+ if(shipTurq>.005)c=mix(c,vec3(.07,.38,.43)*mix(.18,mix(1.,.62,uGold),uDay),shipTurq*.52*(1.-fres*.65));
  c*=.64+.36*smoothstep(-1.,8.,edge+max(x-106.,0.));
  c=mix(c,refl.rgb*.55+deep*.32,useRef*refl.a*mix(.73,.38,smoothstep(295.,730.,dist)));
- c+=smoothstep(.59,.87,nv(p*vec2(.9,3.)+s*4.))*(1.-smoothstep(.1,1.1,abs(edge)))*step(x,104.)*mix(.05,.41,uDay);
+ c+=smoothstep(.59,.87,nv(pFlow*vec2(.9,3.)+s*4.))*(1.-smoothstep(.1,1.1,abs(edge)))*step(x,104.)*mix(.05,.41,uDay);
+ if(shipFoam>.005){
+  vec3 foamCol=mix(vec3(.45,.58,.72),mix(vec3(.93,.97,.98),vec3(1.,.82,.64),uGold),uDay);
+  c=mix(c,foamCol,shipFoam*.92);
+ }
  float alpha=seaAlpha;
  if(seaAlpha<.99){
  // Soft waterline occlusion and sun-side cast shadow of the launch.
@@ -2896,6 +2960,34 @@ void main(){
 #include <colorspace_fragment>
 }`}));
 sea.rotation.x=-pi/2;S.add(sea);
+
+// === OPEN-SEA FUNNEL EXHAUST SMOKE PLUME (visible only when cruising at sea!) ===
+const seaSmoke=new T.Group();S.add(seaSmoke);
+const smokePuffs=[];
+{
+ const sc=document.createElement('canvas');sc.width=128;sc.height=128;
+ const sctx=sc.getContext('2d');
+ const g=sctx.createRadialGradient(64,64,6,64,64,62);
+ g.addColorStop(0,'rgba(44,50,56,0.52)');g.addColorStop(.45,'rgba(64,72,80,0.28)');g.addColorStop(1,'rgba(80,88,96,0)');
+ sctx.fillStyle=g;sctx.fillRect(0,0,128,128);
+ const stex=new T.CanvasTexture(sc);stex.colorSpace=T.SRGBColorSpace;
+ for(let i=0;i<28;i++){
+  const sm=new T.Sprite(new T.SpriteMaterial({map:stex,transparent:true,depthWrite:false,opacity:0}));
+  seaSmoke.add(sm);smokePuffs.push({s:sm,phase:i/28,drift:(i%5-2)*.35});
+ }
+}
+function updateSeaSmoke(t){
+ seaSmoke.visible=!harbor;
+ if(harbor)return;
+ for(let pf of smokePuffs){
+  const age=(t*.17+pf.phase)%1;
+  const dist=age*98;
+  pf.s.position.set(20.6+dist, 28.6+Math.pow(age,.72)*17.5+Math.sin(t*1.1+pf.phase*12)*.7, pf.drift*age*4.8+Math.sin(age*5+t*.7)*1.2*age);
+  const sz=2.8+age*15.5;
+  pf.s.scale.set(sz*1.35,sz*.88,1);
+  pf.s.material.opacity=Math.sin(age*pi)*.52*(1-age*.35);
+ }
+}
 
 
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')],canvas=R.domElement;
@@ -3037,8 +3129,8 @@ function draw(ms){
  cam.aspect=ratio;cam.fov=Math.max(lens,360/pi*Math.atan(w/(ratio*5100)));cam.updateProjectionMatrix();
  cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(w/(2*ratio*Math.tan(cam.fov*pi/360))).add(center);cam.position.y=Math.max(harbor?-12:1.45,cam.position.y);cam.lookAt(center);if(S.fog)S.fog.density=.00093*Math.min(1,370/size);
  if(!paused)for(const wave of windFlags)wave(U.time.value);
- tide.value=U.time.value;if(harbor)for(let step of harborActors)step(U.time.value);
- const animated=!paused&&(harbor||windFlags.length>0);
+ tide.value=U.time.value;if(harbor)for(let step of harborActors)step(U.time.value);else updateSeaSmoke(U.time.value);
+ const animated=!paused&&(harbor||windFlags.length>0||!harbor);
  // Update dynamic shadow map at 15Hz for moving tug/crane (saves 75% GPU shadow pass cost while staying crisp!)
  if(animated&&(++shadowFrame%4===0))R.shadowMap.needsUpdate=true;
  if(refresh||animated){
@@ -3048,11 +3140,11 @@ function draw(ms){
  sea.visible=dome.visible=false;if(dioWaterWalls)dioWaterWalls.visible=false;R.clippingPlanes=[plane];R.setRenderTarget(rt);R.render(S,mirror);R.setRenderTarget(null);R.clippingPlanes=[];sea.visible=true;dome.visible=!harbor;if(dioWaterWalls)dioWaterWalls.visible=true}}
  atmos.clock.value=U.time.value;dome.position.copy(cam.position);R.render(S,cam)}
 function syncHarbor(){tracking=false;
- dock.visible=harbor;dome.visible=!harbor;
- if(harbor){sea.scale.set(248/6200,228/6200,1);sea.position.set(0,0,-29);sea.material.transparent=true;U.seaAlpha.value=.945}
- else{sea.scale.set(1,1,1);sea.position.set(0,0,0);sea.material.transparent=false;U.seaAlpha.value=1}
+ dock.visible=harbor;dome.visible=!harbor;seaSmoke.visible=!harbor;
+ if(harbor){sea.scale.set(248/6200,228/6200,1);sea.position.set(0,0,-29);sea.material.transparent=true;U.seaAlpha.value=.945;U.uCruise.value=0}
+ else{sea.scale.set(1,1,1);sea.position.set(0,0,0);sea.material.transparent=false;U.seaAlpha.value=1;U.uCruise.value=1}
  $('port').textContent=harbor?'切到海上':'切到沙盘';
- document.querySelector('header div').textContent='敦刻尔克号　·　'+(harbor?'法国海军马赛军港':'海上观舰');
+ document.querySelector('header div').textContent='敦刻尔克号　·　'+(harbor?'法国海军马赛军港':'海上巡航');
 }
 $('port').onclick=()=>{harbor=!harbor;syncHarbor();lighting();buttons[harbor?7:0].click()};
 $('paint').onclick=()=>{stripes.value=1-stripes.value;$('paint').classList.toggle('active',!!stripes.value);dirty=true};
